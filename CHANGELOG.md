@@ -1,5 +1,48 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/ts-collect/compare/v0.4.3...v0.4.4)
+
+## ✨ Features
+
+- **types**: propagate narrow collection results ([77df8cd](https://github.com/stacksjs/ts-collect/commit/77df8cd)) _(by Chris)_
+
+## 🐛 Bug Fixes
+
+- implement documented collection operations ([529be74](https://github.com/stacksjs/ts-collect/commit/529be74)) _(by Chris)_
+- stop lazy take when the result is complete ([c9ae03e](https://github.com/stacksjs/ts-collect/commit/c9ae03e)) _(by Chris Breuer)_
+- keep Git hooks out of consumer installs ([787d14a](https://github.com/stacksjs/ts-collect/commit/787d14a)) _(by Chris Breuer)_
+- **docs**: use the config keys bunpress actually has ([c52d3dc](https://github.com/stacksjs/ts-collect/commit/c52d3dc)) _(by Chris)_
+- **lazy**: preserve flat-map and chunk results ([8a23d14](https://github.com/stacksjs/ts-collect/commit/8a23d14)) _(by Chris)_
+- **collection**: copy readonly inputs ([f276b1f](https://github.com/stacksjs/ts-collect/commit/f276b1f)) _(by Chris)_
+
+## 📝 Documentation
+
+- link the community as stacksjs.com/discord ([5eff4aa](https://github.com/stacksjs/ts-collect/commit/5eff4aa)) _(by Chris)_
+
+## ✅ Tests
+
+- cover type-driven runtime edge cases ([3ed380d](https://github.com/stacksjs/ts-collect/commit/3ed380d)) _(by Chris)_
+- **types**: cover inference edge cases ([73fe27e](https://github.com/stacksjs/ts-collect/commit/73fe27e)) _(by Chris)_
+- **types**: lock narrow collection inference ([a68cb40](https://github.com/stacksjs/ts-collect/commit/a68cb40)) _(by Chris)_
+
+## 💚 Continuous Integration
+
+- name the Pantry publish token PANTRY_TOKEN ([dc31cae](https://github.com/stacksjs/ts-collect/commit/dc31cae)) _(by Chris)_
+- smoke-test the built dist before publishing ([750c4cd](https://github.com/stacksjs/ts-collect/commit/750c4cd)) _(by glennmichael123)_
+
+## 🔧 Chores
+
+- run bun-git-hooks and @stacksjs/logsmith, not the unrelated npm 'git-hooks' and 'logsmith' ([8ce9786](https://github.com/stacksjs/ts-collect/commit/8ce9786)) _(by Chris)_
+- release through @stacksjs/bumpx, not the unrelated npm 'bumpx' ([0728653](https://github.com/stacksjs/ts-collect/commit/0728653)) _(by Chris)_
+- **deps**: update shivammathur/setup-php action to v2.37.1 [security] (#1050) ([7d28f10](https://github.com/stacksjs/ts-collect/commit/7d28f10)) _(by [renovate[bot]](https://github.com/renovate[bot]))_ ([#1050](https://github.com/stacksjs/ts-collect/issues/1050))
+
+## Contributors
+
+- _Chris_
+- _Chris Breuer_
+- _[renovate[bot]](https://github.com/renovate[bot])_
+- _glennmichael123_
+
 [Compare changes](https://github.com/stacksjs/ts-collect/compare/v0.4.2...v0.4.3)
 
 ## 🐛 Bug Fixes
