@@ -258,9 +258,9 @@ function createCollectionOperations<T>(collection: Collection<T>): CollectionOpe
       )
     },
 
-    macro<Args extends any[]>(
+    macro<Args extends unknown[] = unknown[], R = unknown>(
       name: string,
-      callback: (this: CollectionOperations<T>, ...args: Args) => CollectionOperations<any>,
+      callback: (this: CollectionOperations<T>, ...args: Args) => R,
     ): void {
       Object.defineProperty(this, name, {
         value(this: CollectionOperations<T>, ...args: Args) {
@@ -2546,12 +2546,12 @@ function createCollectionOperations<T>(collection: Collection<T>): CollectionOpe
     },
 
     // Advanced querying operations
-    aggregate<K extends keyof T>(
+    aggregate<K extends keyof T, Op extends 'sum' | 'avg' | 'min' | 'max' | 'count'>(
       key: K,
-      operations: Array<'sum' | 'avg' | 'min' | 'max' | 'count'>,
-    ): Map<T[K], Record<string, number>> {
+      operations: readonly Op[],
+    ): Map<T[K], Record<Op, number>> {
       const groups = this.groupBy(key)
-      const result = new Map<T[K], Record<string, number>>()
+      const result = new Map<T[K], Record<Op, number>>()
 
       for (const [groupKey, group] of groups.entries()) {
         const stats: Record<string, number> = {}
@@ -2574,7 +2574,7 @@ function createCollectionOperations<T>(collection: Collection<T>): CollectionOpe
               break
           }
         }
-        result.set(groupKey, stats)
+        result.set(groupKey, stats as Record<Op, number>)
       }
       return result
     },
@@ -3143,7 +3143,7 @@ ${collection.items.map(item =>
       return `<?xml version="1.0" encoding="UTF-8"?>\n<${rootTag}>\n${itemsXml}\n</${rootTag}>`
     },
 
-    parse(data: string, format: 'json' | 'csv' | 'xml'): CollectionOperations<T> {
+    parse<U = T>(data: string, format: 'json' | 'csv' | 'xml'): CollectionOperations<U> {
       switch (format) {
         case 'json':
           return collect(JSON.parse(data))

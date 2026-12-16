@@ -128,9 +128,11 @@ export interface Collection<T> {
 /**
  * Types for time series operations
  */
-export interface TimeSeriesOptions {
-  dateField: string
-  valueField: string
+export type AggregateOperation = 'sum' | 'avg' | 'min' | 'max' | 'count'
+
+export interface TimeSeriesOptions<T = Record<string, unknown>> {
+  dateField: keyof T extends never ? string : (keyof T & string) | (string & {})
+  valueField: keyof T extends never ? string : (keyof T & string) | (string & {})
   interval?: 'day' | 'week' | 'month' | 'year'
   fillGaps?: boolean
 }
@@ -162,11 +164,11 @@ export interface ValidationResult {
 /**
  * Types for serialization
  */
-export interface SerializationOptions {
+export interface SerializationOptions<T = Record<string, unknown>> {
   pretty?: boolean
-  exclude?: string[]
-  include?: string[]
-  transform?: Record<string, (value: unknown) => unknown>
+  exclude?: Array<keyof T extends never ? string : (keyof T & string) | (string & {})>
+  include?: Array<keyof T extends never ? string : (keyof T & string) | (string & {})>
+  transform?: Partial<{ [K in keyof T]: (value: T[K]) => unknown }> & Record<string, (value: any) => unknown>
 }
 
 /**
@@ -324,9 +326,9 @@ export interface CollectionOperations<T> extends Collection<T> {
   }
   has: <K extends keyof T>(key: K) => boolean
   keyBy: <K extends keyof T>(key: K) => Map<T[K], T>
-  macro: (name: string, callback: (...args: any[]) => any) => void
+  macro: <Args extends unknown[] = unknown[], R = unknown>(name: string, callback: (this: CollectionOperations<T>, ...args: Args) => R) => void
   make: <const U>(items: readonly U[]) => CollectionOperations<U>
-  mapInto: <U extends Record<string, any>>(constructor: new () => U) => CollectionOperations<U>
+  mapInto: <U extends object>(constructor: new () => U) => CollectionOperations<U>
   mapToDictionary: <const K extends PropertyKey, const V>(
     callback: (item: T) => readonly [K, V]
   ) => Map<K, V>
@@ -553,7 +555,7 @@ export interface CollectionOperations<T> extends Collection<T> {
   outliers: <K extends keyof T>(key: K, threshold?: number) => CollectionOperations<T>
 
   // Type Conversion
-  cast: <U>(constructor: new (...args: any[]) => U) => CollectionOperations<U>
+  cast: <U>(constructor: new (item: T) => U) => CollectionOperations<U>
 
   // Utilities
   tap: (callback: (collection: CollectionOperations<T>) => void) => CollectionOperations<T>
@@ -571,10 +573,10 @@ export interface CollectionOperations<T> extends Collection<T> {
   dd: () => never
 
   // Time Series Operations
-  timeSeries: (options: TimeSeriesOptions) => CollectionOperations<TimeSeriesPoint>
+  timeSeries: (options: TimeSeriesOptions<T>) => CollectionOperations<TimeSeriesPoint>
   movingAverage: (options: MovingAverageOptions) => CollectionOperations<number>
-  trend: (options: TimeSeriesOptions) => { slope: number, intercept: number }
-  seasonality: (options: TimeSeriesOptions) => Map<string, number>
+  trend: (options: TimeSeriesOptions<T>) => { slope: number, intercept: number }
+  seasonality: (options: TimeSeriesOptions<T>) => Map<string, number>
   forecast: (periods: number) => CollectionOperations<T>
 
   // Advanced Validation
@@ -599,10 +601,10 @@ export interface CollectionOperations<T> extends Collection<T> {
   batch: (size: number) => AsyncGenerator<CollectionOperations<T>, void, unknown>
 
   // Serialization & Deserialization
-  toJSON: (options?: SerializationOptions) => string
-  toCSV: (options?: SerializationOptions) => string
-  toXML: (options?: SerializationOptions) => string
-  parse: (data: string, format: 'json' | 'csv' | 'xml') => CollectionOperations<T>
+  toJSON: (options?: SerializationOptions<T>) => string
+  toCSV: (options?: SerializationOptions<T>) => string
+  toXML: (options?: SerializationOptions<T>) => string
+  parse: <U = T>(data: string, format: 'json' | 'csv' | 'xml') => CollectionOperations<U>
 
   // Caching & Performance
   cache: (ttl?: number) => CollectionOperations<T>
@@ -654,13 +656,13 @@ export interface CollectionOperations<T> extends Collection<T> {
   instrument: (callback: (stats: Map<string, number>) => void) => CollectionOperations<T>
 
   // Type Conversions & Casting
-  as: <U extends Record<string, any>>(type: new () => U) => CollectionOperations<U>
+  as: <U extends object>(type: new () => U) => CollectionOperations<U>
   pick: <K extends keyof T>(...keys: K[]) => CollectionOperations<Pick<T, K>>
   omit: <K extends keyof T>(...keys: K[]) => CollectionOperations<Omit<T, K>>
   transform: <U>(schema: { [K in keyof U]: (item: T) => U[K] }) => CollectionOperations<U>
 
   // Machine Learning Operations
-  kmeans: (options: KMeansOptions) => CollectionOperations<{ cluster: number, data: T }>
+  kmeans: (options: KMeansOptions) => KMeansResult<T>
   linearRegression: <K extends keyof T>(
     dependent: K,
     independents: K[]
@@ -714,10 +716,10 @@ export interface CollectionOperations<T> extends Collection<T> {
     options?: { fuzzy?: boolean, weights?: Partial<Record<K, number>> }
   ) => CollectionOperations<SetProperty<T, 'score', number>>
 
-  aggregate: <K extends keyof T>(
+  aggregate: <K extends keyof T, Op extends AggregateOperation>(
     key: K,
-    operations: Array<'sum' | 'avg' | 'min' | 'max' | 'count'>
-  ) => Map<T[K], Record<string, number>>
+    operations: readonly Op[]
+  ) => Map<T[K], Record<Op, number>>
   pivotTable: <R extends keyof T, C extends keyof T, V extends keyof T>(
     rows: R,
     cols: C,

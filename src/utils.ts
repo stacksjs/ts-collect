@@ -22,13 +22,15 @@ export function times<T>(n: number, callback: (index: number) => T): CollectionO
 /**
  * Type guard to check if a value is a Collection
  */
-export function isCollection<T>(value: any): value is CollectionOperations<T> {
-  return value
+export function isCollection<T = unknown>(value: unknown): value is CollectionOperations<T> {
+  return Boolean(
+    value
     && typeof value === 'object'
-    && Array.isArray(value.items)
-    && typeof value.length === 'number'
-    && typeof value.map === 'function'
-    && typeof value.filter === 'function'
+    && Array.isArray((value as Record<string, unknown>).items)
+    && typeof (value as Record<string, unknown>).length === 'number'
+    && typeof (value as Record<string, unknown>).map === 'function'
+    && typeof (value as Record<string, unknown>).filter === 'function',
+  )
 }
 
 /**
